@@ -28,6 +28,9 @@ int main(void)
     pod.midi.StartReceive();
 
     // Main loop
+       uint32_t lastPrint = 0;
+
+    // Main loop
     while(true)
     {
         // Listen to MIDI
@@ -41,5 +44,17 @@ int main(void)
         // Handle controls
         pod.ProcessAllControls();
         HandleControls();
+
+        // Print pressure values every 500 ms
+        if(debug && System::GetNow() - lastPrint > 500)
+        {
+            lastPrint = System::GetNow();
+            pod.seed.PrintLine("p0: " FLT_FMT3 "  p1: " FLT_FMT3 "  p2: " FLT_FMT3 "  mode: %s",
+                               FLT_VAR3(pressure[0]),
+                               FLT_VAR3(pressure[1]),
+                               FLT_VAR3(pressure[2]),
+                               knobMode ? "KNOB (red)" : "SENSOR (green)");
+        }
     }
+
 }
